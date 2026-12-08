@@ -1,8 +1,8 @@
 # Project State — Project 02
 
 - **Project:** Physics-Informed Time-Series Learning for Fault Detection and Diagnosis in Chemical Processes
-- **Current Milestone:** **M5 — Robustness Synthesis, Final Research Report, Master Guide & GitHub Prep**
-- **Milestone Status:** **PROJECT 02 COMPLETE (ALL MILESTONES M0–M5 VERIFIED)**
+- **Current Milestone:** **M5b — Calibrated Multi-Paradigm Stacking & Cost-Sensitive Diagnosis Upgrade**
+- **Milestone Status:** **PROJECT 02 COMPLETE (ALL MILESTONES M0–M5b VERIFIED)**
 - **Last Updated:** 2026-12-08
 
 ## Milestone Progress Tracker
@@ -16,3 +16,4 @@
 | **M4** | Temporal Autoencoder & Variable-Attribution Localization | **Complete** | `m4_temporal_localization_metrics.json`, `m4_variable_attributions.parquet`, `models/m4/`, `reports/m4_temporal_and_localization_report.md`, `tests/test_m4_temporal_and_localization.py` (**5/5**) |
 | **M4b** | Multi-Horizon EWMA & Calibrated Two-Stage Reliability Upgrade | **Complete** | `m4b_upgrade_metrics.json`, `m4b_per_fault_results.parquet`, `models/m4b/`, `reports/m4b_reliability_upgrade_report.md`, `tests/test_m4b_reliability_upgrade.py` (**3/3**) |
 | **M5** | Robustness Synthesis, Final Reports & GitHub Prep | **Complete** | `configs/m5_robustness_synthesis.yaml`, `src/m5_robustness_synthesis.py`, `m5_robustness_summary.json`, `m5_master_model_comparison.parquet`, `reports/figures/m5_master_architecture_comparison.png`, `reports/research_report.md`, `reports/presentation_outline.md`, `reports/COMPLETE_PROJECT_GUIDE.md` (local-only), `tests/test_m5_robustness_synthesis.py` |
+| **M5b** | Calibrated Multi-Paradigm Stack & Diagnosis Upgrade | **Complete** | `m5b_upgrade_metrics.json`, `m5b_per_fault_results.parquet`, `models/m5b/`, `reports/figures/m5b_final_reliability_gains.png` (`1.30%` FAR, `Macro-F1 0.8287`, `ECE 0.04336`, `AUROC 0.8142`), `tests/test_m5b_reliability_upgrade.py` (**5/5**) |

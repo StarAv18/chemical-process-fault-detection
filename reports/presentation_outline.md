@@ -26,9 +26,9 @@
 - **M4 Temporal AE (`W=20`, `1,040 -> 32 -> 1,040`):** Raised seen recall to **`78.33%`** and quadrupled hard-fault recall (`22.38%` vs `5.33%` PCA), at `9.05%` normal FAR.
 - **Localization Contrast:** On `IDV 4`, PCA (`37.6%`), Temporal AE (`50.5%`), and SHAP (`85.4%`) converged on `xmv_10` (PID cooling compensation). On unseen `IDV 1`, Temporal AE flagged `xmeas_1`/`xmv_3` (`49.4%` combined), while closed-set SHAP pointed downstream to `xmv_9` (`26.7%`).
 
-### Slide 5 — M4b Reliability Upgrade & Final Synthesis (M4b–M5, 2 min)
-- Show [m4b_before_after_comparison.png](figures/m4b_before_after_comparison.png) & [m5_master_architecture_comparison.png](figures/m5_master_architecture_comparison.png).
-- `437` causal features (`EWMA(15)`, `W=10,20`, `7` TEP physical differentials) + `d00`-calibrated Two-Stage Gate:
-  - Slashed supervised FAR **65× (`68.96% -> 1.06%`)**; Two-Stage Gate achieved **`2.55%` normal FAR (`14.35` events/100h < M2 PCA `22.22`)**, **`69.20%` seen recall**, and **`97.08%` unseen recall**.
-  - Tuned 18-class Ensemble (`W=5` smoothing): **`Macro-F1 = 0.8071`**, `BalAcc = 0.8088`, `ECE = 0.07349`, **run-level `Macro-F1 = 0.8611` (`16/18` runs)**.
-- **Takeaway & Next Steps:** Hybrid normal-only + calibrated supervised architectures provide the best operational balance; future work extends to DTU `Modes 2–6` (`132.96 GiB`) and causal graph discovery.
+### Slide 5 — Reliability Upgrades & Final Synthesis (M4b–M5b, 2 min)
+- Show [m4b_before_after_comparison.png](figures/m4b_before_after_comparison.png), [m5_master_architecture_comparison.png](figures/m5_master_architecture_comparison.png), & [m5b_final_reliability_gains.png](figures/m5b_final_reliability_gains.png).
+- **M4b Two-Stage Gate (`437` causal features):** Slashed supervised FAR **65× (`68.96% -> 1.06%`)**, reaching **`2.55%` normal FAR (`14.35` events/100h)** with **`69.20%` seen recall** and **`97.08%` unseen recall**.
+- **M5b Calibrated Multi-Paradigm Stack (`EWMA-PCA + IForest + Temporal AE + XGB`):** Met the strict `<= 1.5%` FAR budget at **`1.30%` normal FAR (`5.09` events/100h — `4.4×` fewer bursts than M2 PCA)** with **`18/18` (`100%`) seen runs** and **`96.00%` unseen recall**.
+- **M5b Calibrated & Re-Weighted 18-Class Diagnosis (`W=8`, OOF `T=0.7769`):** Raised step **`Macro-F1` to `0.8287` (`+2.16` pp over M4b)**, cut **`ECE` by `41%` (`0.07349 -> 0.04336`)**, lowered `Brier` to `0.22884`, maintained **`88.89%` run-level accuracy (`16/18`)**, and achieved **Open-Set Selective `AUROC = 0.8142`** (`98.20%` selective accuracy while rejecting `66.25%` of unseen `IDV 1, 8, 13` steps at $\tau = 0.70$).
+- **Takeaway & Next Steps:** Tight `d00`-calibrated multi-paradigm stacks + temperature-scaled ensembles enable both low nuisance alarm rates and selective open-set rejection; future work extends to DTU `Modes 2–6` (`132.96 GiB`) and causal graph discovery.

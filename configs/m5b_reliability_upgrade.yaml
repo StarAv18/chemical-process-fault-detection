@@ -1,0 +1,108 @@
+# Milestone 5b: Calibrated Multi-Paradigm Stacking Detector & Cost-Sensitive Diagnosis Ensemble
+milestone: M5b
+project_name: "Project 02: Physics-Informed Time-Series Learning for Fault Detection and Diagnosis in Chemical Processes"
+
+input:
+  trajectories_parquet: "data/processed/tep_trajectories.parquet"
+  m2_metrics_json: "data/interim/m2_baseline_metrics.json"
+  m3_metrics_json: "data/interim/m3_ml_metrics.json"
+  m4_metrics_json: "data/interim/m4_temporal_localization_metrics.json"
+  m4b_metrics_json: "data/interim/m4b_upgrade_metrics.json"
+  sampling_minutes: 3.0
+  test_fault_onset_sample_1based: 161
+  unseen_fault_holdout_ids: [1, 8, 13]
+
+features:
+  rolling_windows: [10, 20]    # 30 min & 60 min trailing causal rolling mean & std
+  ewma_span: 15                # Causal EWMA span (45 min memory) + instantaneous EWMA residual
+  include_diff1: true
+  include_physical_differentials: true
+
+detection_stack:
+  consecutive_samples: 3       # Identical c = 3 persistence rule (9 min) matching M2/M3/M4/M4b
+  ewma_pca:
+    variance_threshold: 0.90
+    alpha: 0.005
+    calibration_scale: 1.50
+  isolation_forest:
+    n_estimators: 250
+    contamination: 0.005
+    random_state: 42
+    n_jobs: 4
+  temporal_ae:
+    window_length: 20
+    stride: 1
+    hidden_layer_sizes: [128, 32, 128]
+    activation: "tanh"
+    alpha_l2: 0.05
+    max_iter: 400
+    tol: 0.0001
+    random_state: 42
+    calibration_quantile: 0.99
+  supervised_xgb:
+    n_estimators: 180
+    max_depth: 4
+    learning_rate: 0.05
+    subsample: 0.85
+    colsample_bytree: 0.70
+    reg_lambda: 2.0
+    scale_pos_weight: 1.0
+    tree_method: "hist"
+    random_state: 42
+    n_jobs: 4
+  paradigm_weights:
+    ewma_pca: 0.25
+    iforest: 0.30
+    temporal_ae: 0.20
+    calib_xgb: 0.25
+  component_clip_upper: 2.2
+  component_ref_quantile: 0.99
+  normal_val_ensemble_quantile: 1.0
+  ensemble_guard_band: 1.15    # Calibrated strictly on normal_train (d00 351..500) autocorrelation margin
+
+diagnosis_ensemble:
+  internal_blocked_train_end: 360
+  internal_blocked_val_start: 381
+  oof_num_folds: 3
+  oof_boundary_gap: 20
+  causal_prob_smooth_window: 8 # 8-step (24 min) trailing causal probability smoothing
+  n_ece_bins: 10
+  confused_cluster_weights:
+    cluster_3_9_15: 2.0        # Boost weight for closed-loop masked cluster {3, 9, 15}
+    cluster_10_16: 1.5         # Boost weight for thermal feed disturbance cluster {10, 16}
+  soft_vote_weights:
+    xgboost: 0.50
+    extratrees: 0.25
+    random_forest: 0.25
+  xgboost:
+    n_estimators: 130
+    max_depth: 4
+    learning_rate: 0.08
+    subsample: 0.85
+    colsample_bytree: 0.35
+    colsample_bynode: 0.50
+    max_bin: 128
+    reg_lambda: 2.0
+    tree_method: "hist"
+    random_state: 42
+    n_jobs: 4
+  extratrees:
+    n_estimators: 200
+    max_depth: 22
+    min_samples_leaf: 2
+    random_state: 42
+    n_jobs: 4
+  random_forest:
+    n_estimators: 200
+    max_depth: 20
+    min_samples_leaf: 2
+    random_state: 42
+    n_jobs: 4
+  selective_prediction_thresholds: [0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+  oof_coverage_target_for_tau: 0.90
+
+outputs:
+  models_dir: "models/m5b"
+  metrics_json: "data/interim/m5b_upgrade_metrics.json"
+  per_fault_parquet: "data/interim/m5b_per_fault_results.parquet"
+  fig_final_gains: "reports/figures/m5b_final_reliability_gains.png"

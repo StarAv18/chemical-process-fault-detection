@@ -27,7 +27,7 @@ Chemical plants are tightly coupled, closed-loop multivariate systems governed b
 
 ---
 
-## 3. Cross-Paradigm Detection Comparison (M2–M4b, `c = 3` Persistence)
+## 3. Cross-Paradigm Detection Comparison (M2–M5b, `c = 3` Persistence)
 
 All detectors were evaluated identically using a causal `3`-consecutive-sample (`9`-minute) confirmation filter across `216.0` untouched normal hours and `21` faulty test runs:
 
@@ -44,15 +44,17 @@ All detectors were evaluated identically using a causal `3`-consecutive-sample (
 | M4 | Temporal Autoencoder (`W=20`) | Normal-only (`1,040`) | 9.05% | 20.83 | 78.33% | 55.7 | 97.25% | 66.0 |
 | M4b | Stage 1: EWMA-PCA + IForest | Normal-only (`437`) | 1.44% | 11.11 | 66.17% | 334.3 | 97.08% | 70.0 |
 | M4b | Stage 2: Calibrated XGBoost | Supervised calibrated (`437`) | 1.06% | 4.17 | 32.94% | 165.2 | 63.38% | 128.0 |
-| M4b | **Two-Stage Hybrid Gate** | **Hybrid Normal + Calibrated (`437`)** | **2.55%** | **14.35** | **69.20%** | **109.2** | **97.08%** | **70.0** |
+| M4b | **Two-Stage Hybrid Gate** | **Hybrid Normal + Calibrated (`437`)** | 2.55% | 14.35 | **69.20%** | **109.2** | 97.08% | **70.0** |
+| M5b | **Calibrated Multi-Paradigm Stack** | **Hybrid 4-Paradigm Stack (`437`)** | **1.30%** | **5.09** | 62.36% *(18/18)* | 239.8 | 96.00% *(3/3)* | 72.0 |
 
 **Key Takeaways (RQ1 & RQ3):**
-1. **Supervised Boundary Inflation vs. Two-Stage Calibration:** Uncalibrated `class_weight="balanced"` XGBoost achieved `97.12%` seen recall but generated **`68.96%` normal FAR (`150` events / `216` h)** due to `1:17.28` imbalance and normal-overlapping faults (`IDV 3, 9, 15`). Calibrating Stage 2 strictly on `normal_val` (`d00` `351..500`, `0.9992` floor) cut supervised FAR **65× to `1.06%`** (`4.17` events/100h). Combining Stage 1 (`EWMA-PCA + IForest`, `1.44%` FAR) + Stage 2 yielded **`2.55%` normal FAR (`14.35` events/100h — 35% fewer bursts than M2 PCA's `22.22`/100h)**, higher seen recall (`69.20%` vs `64.85%`), and **`97.08%` unseen-fault recall**.
-2. **Temporal Autoencoder Advantage on Masked Faults:** On `IDV 3, 9, 15`, M4 Temporal AE (`W=20`) reached **`22.38%` mean recall** (vs. `5.33%` for M2 PCA and `7.08%` for M3 IForest), demonstrating that multi-step reconstruction captures temporal valve/drift structure invisible to single snapshots—though high input dimensionality (`1,040` on `331` normal windows) elevated FAR to `9.05%`.
+1. **Supervised Boundary Inflation vs. Calibrated Stacking:** Uncalibrated `class_weight="balanced"` XGBoost achieved `97.12%` seen recall but generated **`68.96%` normal FAR (`150` events / `216` h)** due to `1:17.28` imbalance and normal-overlapping faults (`IDV 3, 9, 15`). Calibrating Stage 2 strictly on `normal_val` (`d00` `351..500`, `0.9992` floor) cut supervised FAR **65× to `1.06%`** (`4.17` events/100h), and `M4b Two-Stage` achieved `2.55%` normal FAR (`14.35` events/100h) with `69.20%` seen recall.
+2. **Tighter Low-FAR Multi-Paradigm Stacking (`M5b`):** By normalizing continuous excess scores across **EWMA-PCA (`0.25`) + Isolation Forest (`0.30`) + Temporal AE (`0.20`) + Supervised XGBoost Logits (`0.25`)** against `d00 351..500` (`guard_band = 1.15`, `stack_thresh = 1.0213`), **M5b meets the strict `<= 1.5%` industrial FAR target at `1.30%` (`0.21%` on `d00_te`) and cuts alarm bursts nearly 3× further to `5.09` events/100h (`11` events / `216` h)**—while still detecting **`18/18` (`100%`) seen faults** (`62.36%` recall) and **`3/3` (`100%`) unseen faults** (`96.00%` recall, `72.0` min delay).
+3. **Temporal Autoencoder Advantage on Masked Faults:** On `IDV 3, 9, 15`, M4 Temporal AE (`W=20`) reached **`22.38%` mean recall** (vs. `5.33%` for M2 PCA and `7.08%` for M3 IForest), demonstrating that multi-step reconstruction captures temporal valve/drift structure invisible to single snapshots—though high input dimensionality (`1,040` on `331` normal windows) elevated solo FAR to `9.05%`. Under M5b's tight `1.30%` FAR ceiling, hard-fault recall sits at `5.08%` (`IDV 15: 11.38%`) vs `8.29%` in M4b (`2.55%` FAR).
 
 ---
 
-## 4. Fault Diagnosis & Probability Calibration (M3–M4b, 18 Seen Classes)
+## 4. Fault Diagnosis, Probability Calibration & Open-Set Rejection (M3–M5b, 18 Seen Classes)
 
 Evaluated on `14,400` active seen-fault test samples (`18` runs × `800` steps from `sample 161..960`):
 
@@ -61,9 +63,13 @@ Evaluated on `14,400` active seen-fault test samples (`18` runs × `800` steps f
 | M3 Random Forest | `208` causal | 0.7826 | 0.7823 | — | — | — |
 | M3 XGBoost | `208` causal | 0.8057 | 0.8036 | — | — | — |
 | M4b Ensemble (XGB+ET+RF, raw) | `437` causal + EWMA + phys | 0.8047 | 0.8067 | 0.24997 | 0.07575 | — |
-| **M4b Ensemble (`W=5` causal smooth)** | `437` causal + EWMA + phys | **0.8071** | **0.8088** | **0.24930** | **0.07349** | **88.89% (`16/18` runs, Macro-F1 `0.8611`)** |
+| M4b Ensemble (`W=5` causal smooth) | `437` causal + EWMA + phys | 0.8071 | 0.8088 | 0.24930 | 0.07349 | **88.89% (`16/18`, F1 `0.8611`)** |
+| M5b Re-Weighted Ensemble (raw) | `437` + cluster weights | 0.8251 | 0.8223 | 0.23845 | 0.08647 | — |
+| M5b Calibrated (`T=0.7769` OOF) | `437` + cluster weights + OOF `T` | 0.8251 | 0.8223 | 0.23119 | 0.05502 | — |
+| **M5b Calibrated + Smoothed (`W=8`)** | **`437` + cluster weights + `T` + `W=8`** | **0.8287** | **0.8255** | **0.22884** | **0.04336** | **88.89% (`16/18`, F1 `0.8611`)** |
 
-Twelve fault classes (`IDV 2, 4, 5, 6, 7, 11, 12, 14, 17, 18, 19, 21`) achieved `88%–99%` recall; remaining error concentrates in the closed-loop-masked `{IDV 3, IDV 9, IDV 15}` cluster (`F1 = 0.19–0.35`) and `{IDV 10, IDV 16}`. On unseen faults (`IDV [1, 8, 13]`), closed-set XGBoost confidence rejection at $\tau = 0.80$ rejected `57.83%` of unseen samples vs. `29.30%` of seen faults—reinforcing the necessity of pairing closed-set classifiers with normal-only anomaly gates.
+- **Cluster Re-Weighting & Temperature Calibration Impact:** Boosting confused clusters `{3, 9, 15}` (`2.0×`) and `{10, 16}` (`1.5×`) plus regularized `colsample_bynode=0.50` raised test **Macro-F1 by `+2.16` pp (`0.8071 -> 0.8287`)**, yielding `cluster {3,9,15} F1 = 0.3155` and `cluster {10,16} F1 = 0.6170`. Fitting 3-fold chronological OOF temperature scaling (`T = 0.77694`) inside `supervised_train` corrected tree-ensemble underconfidence (`OOF ECE: 0.09914 -> 0.05281`) and cut untouched test **ECE by `41.0%` (`0.07349 -> 0.04336`)** and **Brier Score by `8.2%` (`0.24930 -> 0.22884`)**.
+- **Open-Set Selective Prediction (`IDV [1, 8, 13]` vs. `18` Seen Faults):** Using calibrated smoothed maximum class probability ($\max_c p_c$), M5b achieves **Open-Set `AUROC = 0.8142`** (`mean seen max_prob = 0.8157` vs `mean unseen = 0.5655`). At the OOF-calibrated 90%-coverage threshold ($\tau_{\text{OOF}} = 0.3663$), seen coverage is `94.24%` (`85.55%` accuracy); at $\tau = 0.70$, selective seen accuracy reaches **`98.20%` (`72.35%` coverage, `0.8452` Macro-F1)** while rejecting **`66.25%`** of unseen `IDV [1, 8, 13]` steps (and **`98.75%`** at $\tau = 0.90$). See [m5b_final_reliability_gains.png](figures/m5b_final_reliability_gains.png).
 
 ---
 
@@ -91,4 +97,4 @@ Twelve fault classes (`IDV 2, 4, 5, 6, 7, 11, 12, 14, 17, 18, 19, 21`) achieved 
 2. **Simulated Process Data:** Closed-loop Fortran/Bathelt simulator trajectories lack real sensor drift, missing telemetry, and unmodeled plant maintenance events.
 3. **Statistical vs. Causal Attribution:** Residual contributions and SHAP values capture statistical dependence; true root-cause isolation requires causal discovery, signed digraphs, or first-principles state observers.
 
-*(Master Synthesis Figure: [m5_master_architecture_comparison.png](figures/m5_master_architecture_comparison.png); Full Reports: [m0](m0_data_audit_report.md), [m1](m1_experimental_protocol.md), [m2](m2_classical_baselines_report.md), [m3](m3_ml_detection_diagnosis_report.md), [m4](m4_temporal_and_localization_report.md), [m4b](m4b_reliability_upgrade_report.md).)*
+*(Synthesis Figures: [m5_master_architecture_comparison.png](figures/m5_master_architecture_comparison.png), [m5b_final_reliability_gains.png](figures/m5b_final_reliability_gains.png); Full Reports: [m0](m0_data_audit_report.md), [m1](m1_experimental_protocol.md), [m2](m2_classical_baselines_report.md), [m3](m3_ml_detection_diagnosis_report.md), [m4](m4_temporal_and_localization_report.md), [m4b](m4b_reliability_upgrade_report.md).)*
