@@ -1,0 +1,10 @@
+name: tep-physics-fdd
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12.10
+  - git
+  - pip
+  - pip:
+      - -r requirements.txt

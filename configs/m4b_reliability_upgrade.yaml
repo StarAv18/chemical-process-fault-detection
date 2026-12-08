@@ -1,0 +1,79 @@
+# Milestone 4b: Accuracy & Reliability Upgrade (Multi-Horizon EWMA + Calibrated Two-Stage System)
+milestone: M4b
+project_name: "Project 02: Physics-Informed Time-Series Learning for Fault Detection and Diagnosis in Chemical Processes"
+
+input:
+  trajectories_parquet: "data/processed/tep_trajectories.parquet"
+  m2_metrics_json: "data/interim/m2_baseline_metrics.json"
+  m3_metrics_json: "data/interim/m3_ml_metrics.json"
+  m4_metrics_json: "data/interim/m4_temporal_localization_metrics.json"
+  sampling_minutes: 3.0
+  test_fault_onset_sample_1based: 161
+  unseen_fault_holdout_ids: [1, 8, 13]
+
+features:
+  rolling_windows: [10, 20]    # 30 min & 60 min trailing causal rolling mean & std
+  ewma_span: 15                # Causal EWMA span (45 min memory) + instantaneous EWMA residual
+  include_diff1: true
+  include_physical_differentials: true
+
+detection_two_stage:
+  consecutive_samples: 3       # Identical c = 3 persistence rule (9 min) matching M2/M3/M4
+  stage1_ewma_pca:
+    variance_threshold: 0.90
+    alpha: 0.005               # Conservative 99.5% limit accounting for EWMA autocorrelation
+    calibration_scale: 1.50    # Guard band on EWMA autocorrelation (calibrated on d00 351..500)
+  isolation_forest:
+    n_estimators: 200
+    contamination: 0.005
+    random_state: 42
+    n_jobs: 4
+  supervised_xgb:
+    n_estimators: 150
+    max_depth: 4
+    learning_rate: 0.05
+    subsample: 0.85
+    colsample_bytree: 0.7
+    scale_pos_weight: 1.0      # Uninflated prior; threshold calibrated strictly on d00 351..500
+    tree_method: "hist"
+    random_state: 42
+    n_jobs: 4
+  normal_val_quantile_iforest: 1.0
+  normal_val_quantile_supervised: 1.0
+  supervised_min_prob_floor: 0.995
+
+diagnosis_ensemble:
+  internal_blocked_train_end: 360
+  internal_blocked_val_start: 381
+  causal_prob_smooth_window: 5   # 5-step (15 min) trailing causal probability smoothing
+  n_ece_bins: 10
+  xgboost:
+    n_estimators: 200
+    max_depth: 5
+    learning_rate: 0.06
+    subsample: 0.85
+    colsample_bytree: 0.7
+    tree_method: "hist"
+    random_state: 42
+    n_jobs: 4
+  extratrees:
+    n_estimators: 250
+    max_depth: 22
+    min_samples_leaf: 2
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: 4
+  random_forest:
+    n_estimators: 250
+    max_depth: 20
+    min_samples_leaf: 2
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: 4
+
+outputs:
+  models_dir: "models/m4b"
+  metrics_json: "data/interim/m4b_upgrade_metrics.json"
+  per_fault_parquet: "data/interim/m4b_per_fault_results.parquet"
+  report_md: "reports/m4b_reliability_upgrade_report.md"
+  fig_before_after: "reports/figures/m4b_before_after_comparison.png"

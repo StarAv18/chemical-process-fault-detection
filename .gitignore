@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Data files (never commit large DTU HDF5 archives or processed data)
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/dtu_13385936_metadata.json
+!data/raw/Readme.html
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Notebook checkpoints
+notebooks/.ipynb_checkpoints/
+
+# Fitted model artifacts
+models/
+
+# Local-only personal learning chronicle & unified reading guide (never push to GitHub)
+learning/
+reports/COMPLETE_PROJECT_GUIDE.md
+
+

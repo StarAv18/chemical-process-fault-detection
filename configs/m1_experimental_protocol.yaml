@@ -1,0 +1,32 @@
+# Milestone 1: Experimental Protocol, Label Definitions & Leakage-Free Run Splits
+milestone: M1
+project_name: "Project 02: Physics-Informed Time-Series Learning for Fault Detection and Diagnosis in Chemical Processes"
+
+input:
+  raw_benchmark_dir: "data/raw/tep_benchmark"
+  sampling_minutes: 3.0
+  operating_mode: 1
+  test_fault_onset_sample_1based: 161
+
+protocol:
+  # Hold out 3 distinct disturbance types from supervised training for RQ3 unseen-fault evaluation:
+  # - IDV 1: Step disturbance (A/C feed ratio, B composition constant, stream 4)
+  # - IDV 8: Random variation disturbance (A, B, C feed composition, stream 4)
+  # - IDV 13: Slow drift disturbance (Reaction kinetics)
+  unseen_fault_holdout_ids: [1, 8, 13]
+  unseen_fault_rationale:
+    1: "Step disturbance in A/C feed ratio (stream 4)"
+    8: "Random variation in A, B, C feed composition (stream 4)"
+    13: "Slow drift in reaction kinetics"
+  normal_train_calibration_cutoff_sample: 350   # Samples 1..350 fit / 351..500 internal normal calibration inside d00
+  cv_n_splits: 5
+  causal_window:
+    window_length: 20     # 20 steps = 60 minutes (1.0 hour) trailing causal context
+    stride: 1
+    causality: "trailing_only"  # Window [t - W + 1, ..., t] predicts label at step t; zero future samples > t
+
+outputs:
+  trajectories_parquet: "data/processed/tep_trajectories.parquet"
+  split_manifest_parquet: "data/processed/m1_split_manifest.parquet"
+  protocol_audit_json: "data/interim/m1_protocol_audit.json"
+  protocol_report_md: "reports/m1_experimental_protocol.md"

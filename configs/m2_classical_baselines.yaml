@@ -1,0 +1,30 @@
+# Milestone 2: Classical Monitoring Baselines Configuration
+milestone: M2
+project_name: "Project 02: Physics-Informed Time-Series Learning for Fault Detection and Diagnosis in Chemical Processes"
+
+input:
+  trajectories_parquet: "data/processed/tep_trajectories.parquet"
+  split_manifest_parquet: "data/processed/m1_split_manifest.parquet"
+  sampling_minutes: 3.0
+  test_fault_onset_sample_1based: 161
+  normal_train_role: "normal_train"
+  normal_internal_fit_subrole: "normal_train_fit"
+  normal_internal_val_subrole: "normal_val_internal"
+
+univariate_shewhart:
+  z_threshold: 3.0            # +/- 3.0 sigma per standardized sensor
+  min_violating_vars: 2       # >= 2 out of 52 sensors must exceed +/- 3 sigma
+  consecutive_samples: 3      # Persistence: >= 3 consecutive samples (9 min) to confirm an alarm event
+
+pca_mspc:
+  variance_threshold: 0.90    # Retain top-k PCs explaining >= 90% of normal_train variance
+  alpha: 0.01                 # Statistical significance level (99% control limits for T^2 and Q/SPE)
+  consecutive_samples: 3      # Persistence: >= 3 consecutive samples (9 min) to confirm an alarm event
+
+outputs:
+  models_dir: "models/m2"
+  metrics_json: "data/interim/m2_baseline_metrics.json"
+  per_fault_parquet: "data/interim/m2_per_fault_detection.parquet"
+  report_md: "reports/m2_classical_baselines_report.md"
+  fig_normal_t2_q: "reports/figures/m2_normal_pca_t2_q_trajectory.png"
+  fig_delay_comparison: "reports/figures/m2_per_fault_detection_delay.png"

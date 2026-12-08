@@ -1,0 +1,107 @@
+<h1 id="extended-tennessee-eastman-simulation-database">Extended Tennessee Eastman Simulation Database</h1>
+<p>Created by: Christopher Reinartz (<a href="mailto:ccrein@elektro.dtu.dk" class="email">ccrein@elektro.dtu.dk</a>, <a href="https://orcid.org/0000-0002-0447-2035">Orcid</a>) and Murat Kulahci (<a href="mailto:muku@dtu.dk" class="email">muku@dtu.dk</a>, <a href="https://orcid.org/0000-0003-4222-9631">Orcid</a>)</p>
+<h2 id="files">Files</h2>
+<p>The simulation database consists of six files, each of which stores data focusing on a specific production mode of the Tennessee Eastman Process (Modes 1-6). Each file contains simulations showing the process reaction to faults, setpoint changes around the initial operating point and larger setpoint changes that represent a change of the production mode. Specifics about the simulation setup is described in the publication “An Extended Tennessee Eastman Simulation Dataset for Fault-Detection and Decision Support Systems” (Reinartz, Kulahci, Ravn, 2021). A link to the publication can be found in the <a href="https://doi.org/10.11583/DTU.13385936">repository</a>.</p>
+<h2 id="usage">Usage</h2>
+<p>Start by downloading the data from the <a href="https://doi.org/10.11583/DTU.13385936">repository</a>.</p>
+<p>The data is stored in the hierarchical data format version 5 (HDF5), which uses a “file directory” like structure. To browse the data and gain an overview of the structure within the files, we recommend <a href="https://www.hdfgroup.org/downloads/hdfview/">HDFView</a>. Most modern programming languages provide one or more interfaces to hdf5 data. The interfaces presented below outline the functionality of some of the available options for <strong>Python</strong>, <strong>MATLAB</strong> and <strong>R</strong>.</p>
+<h3 id="python-interface">Python interface</h3>
+<p>To use the data with Python, we recommend the <a href="https://www.h5py.org/">h5py</a> package.<br/> The given example shows how to load a file and access the dataset that contains information about the process data labels in the dataset.</p>
+<pre><code>import h5py
+
+file_path = &quot;./TEP_Mode1.h5&quot;
+file = h5py.File(file_path, &#39;r&#39;)
+pd_labels = f[&quot;Processdata_Labels&quot;]</code></pre>
+<h3 id="matlab-interface">Matlab interface</h3>
+<p>The <a href="https://www.mathworks.com/help/matlab/high-level-functions.html">high-level functions</a> described in the MATLAB interface to hdf5 can be used to access the data in MATLAB and should be sufficient for most purposes. We do not recommend using the additional <a href="https://www.mathworks.com/help/matlab/low-level-functions.html">low-level functions</a>, unless necessary.</p>
+<h3 id="r-interface">R interface</h3>
+<p>The <a href="https://cran.r-project.org/web/packages/hdf5r/index.html">hdf5r package</a> can be used to access the data in R. <br/> The given example shows how to load a file and access the dataset that contains information about the process data labels in the dataset.</p>
+<pre><code>library(hdf5r)
+
+file_path = &quot;./TEP_Mode1.h5&quot;
+file.h5 = H5File$new(file_path, mode=&quot;r&quot;)
+pd_labels = file.h5[[&quot;Processdata_Labels]]</code></pre>
+<h2 id="data-structure">Data structure</h2>
+<p>All h5 files (TEP_Mode{1-6}.h5) have the same hierarchical structure, which is detailed below for TEP_Mode1.h5.<br/> Names of hdf5 groups and datasets are written in <strong>bold text</strong> and their informal description is provided in <em>italics</em>. We recommend installing <a href="https://www.hdfgroup.org/downloads/hdfview/">HDFView</a> to explore the data.</p>
+<p>TEP_Mode1.h5</p>
+<ul>
+<li><strong>Additional_Meas_Labels</strong> <em>Labels of the variables contained in additional_meas datasets</em></li>
+<li><strong>Processdata_Labels</strong> <em>Labels of the variables contained in processdata datasets</em></li>
+<li><strong>Mode1</strong> <em>Group containing all simulations that have Mode 1 as initial condition</em>
+<ul>
+<li><strong>ModeTransition</strong> <em>Transitions from Mode 1 to Modes 2-6</em>
+<ul>
+<li><strong>SimulationCompleted</strong> <em>Simulations that completed normally</em>
+<ul>
+<li><strong>Mode1ToMode2</strong> <em>Transition from Mode 1 to Mode 2</em>
+<ul>
+<li><strong>TransitionTime10</strong> <em>Transition between Modes using a ramp profile with duration of 10 hours</em></li>
+<li><strong>TransitionTime20</strong> <em>Transition between Modes using a ramp profile with duration of 20 hours</em></li>
+<li><strong>TransitionTime30</strong> <em>Transition between Modes using a ramp profile with duration of 30 hours</em></li>
+<li><strong>TransitionTime40</strong> <em>Transition between Modes using a ramp profile with duration of 40 hours</em></li>
+</ul></li>
+<li><strong>Mode1ToMode3</strong></li>
+<li>…</li>
+</ul></li>
+<li><strong>SimulationStopped</strong> <em>Simulations for which the inputs triggered an emergency shutdown</em>
+<ul>
+<li><strong>Mode1ToMode2</strong></li>
+<li>…</li>
+</ul></li>
+</ul></li>
+<li><strong>SingleFault</strong>
+<ul>
+<li><strong>SimulationCompleted</strong>
+<ul>
+<li><strong>IDV1</strong>
+<ul>
+<li><strong>Mode1_IDVInfo_1_100</strong> <em>Activation of IDV1 with a fault magnitude of 100%</em>
+<ul>
+<li><strong>Run1</strong></li>
+</ul></li>
+</ul></li>
+<li><strong>Run2</strong></li>
+<li>…
+<ul>
+<li><strong>Mode1_IDVInfo_1_75</strong> <em>Activation of IDV1 with a fault magnitude of 75%</em></li>
+<li><strong>Mode1_IDVInfo_1_50</strong> <em>Activation of IDV1 with a fault magnitude of 50%</em></li>
+<li><strong>Mode1_IDVInfo_1_25</strong> <em>Activation of IDV1 with a fault magnitude of 25%</em></li>
+</ul></li>
+<li><strong>IDV (2-28)</strong></li>
+</ul></li>
+<li><strong>SimulationStopped</strong>
+<ul>
+<li><strong>IDV (1-28)</strong></li>
+</ul></li>
+</ul></li>
+<li><strong>SpVariation</strong> <em>Setpoint variation around operating mode 1</em>
+<ul>
+<li><strong>SimulationCompleted</strong>
+<ul>
+<li><strong>SP1</strong> <em>Setpoint 1</em>
+<ul>
+<li><strong>tRamp_0</strong> <em>Duration of ramp transition profile between setpoint values is 0 hours (step)</em>
+<ul>
+<li><strong>SpMagnitude115</strong> <em>Change of the setpoint value to 115% of its initial value</em></li>
+<li><strong>SpMagnitude (85, 90, 95, 100, 105, 110)</strong></li>
+</ul></li>
+<li><strong>tRamp_10</strong> <em>Duration of ramp transition profile between setpoint values is 10 hours</em></li>
+<li><strong>tRamp_20</strong> <em>Duration of ramp transition profile between setpoint values is 20 hours</em></li>
+<li><strong>tRamp_30</strong> <em>Duration of ramp transition profile between setpoint values is 30 hours</em></li>
+<li><strong>tRamp_40</strong> <em>Duration of ramp transition profile between setpoint values is 40 hours</em></li>
+</ul></li>
+<li><strong>SP (2-12)</strong></li>
+</ul></li>
+<li>**SimulationStopped
+<ul>
+<li><strong>SP (1-12)</strong></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul>
+<p>The structure above shows how simulation runs are grouped. Each simulation run is described by the following data:<br/> <strong>processdata:</strong> Time, measured and manipulated variables introduced in the original publication of the Tennessee Eastman Process. <br/> <strong>additional_meas:</strong> Additional measurements introduced in a revised simulator by Bathelt, 2015.<br/> <strong>economic_data:</strong> Operating cost, Production setpoint, Actual production, Quality setpoint, actual quality.<br/> <strong>setpoint_init:</strong> Information about setpoint profiles during simulation. <br/> <strong>idv_init:</strong> Information about the fault profiles during simulation. <br/> <strong>time_info:</strong> Information about internal simulation parameters needed to reconstruct experiments (can be ignored). <br/></p>
+<h2 id="credits">Credits</h2>
+<p>The presented data was generated using a modified version of the Tennessee Eastman Simulator by Bathelt, 2015, which can be found <a href="https://depts.washington.edu/control/LARRY/TE/download.html">here</a></p>
+<h2 id="license-cc0">License CC0</h2>
+<p>The person who associated a work with this deed has dedicated the work to the public domain by waiving all of his or her rights to the work worldwide under copyright law, including all related and neighboring rights, to the extent allowed by law.</p>
+<p>You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission. Find more information <a href="https://creativecommons.org/publicdomain/zero/1.0/">here</a>.</p>

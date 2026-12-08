@@ -1,0 +1,43 @@
+# Milestone 0: Data Audit & Repository Initialization Configuration
+milestone: M0
+project_name: "Project 02: Physics-Informed Time-Series Learning for Fault Detection and Diagnosis in Chemical Processes"
+
+dtu_dataset:
+  article_id: 13385936
+  doi: "10.11583/DTU.13385936.v1"
+  figshare_api_url: "https://api.figshare.com/v2/articles/13385936"
+  metadata_cache_path: "data/raw/dtu_13385936_metadata.json"
+  readme_filename: "Readme.html"
+  readme_url: "https://data.dtu.dk/ndownloader/files/26775368"
+  expected_total_bytes: 142760638021
+  expected_modes: 6
+  expected_faults: 28
+  expected_repetitions_per_fault: 500
+  expected_duration_hours: 100
+  expected_sampling_minutes: 3
+  expected_steps_per_run: 2000
+
+tep_benchmark:
+  name: "braatz_tep"
+  source_repo: "https://github.com/camaramm/tennessee-eastman-profBraatz"
+  upstream_citation: "Chiang, L. H., Russell, E. L., & Braatz, R. D. (2001). Fault Detection and Diagnosis in Industrial Systems. Springer-Verlag, London. https://doi.org/10.1007/978-1-4471-0347-9 (based on Downs & Vogel, 1993, doi:10.1016/0098-1354(93)80018-I)"
+  download_url: "https://raw.githubusercontent.com/camaramm/tennessee-eastman-profBraatz/master"
+  raw_base_url: "https://raw.githubusercontent.com/camaramm/tennessee-eastman-profBraatz/master"
+  extract_dir: "data/raw/tep_benchmark"
+  sampling_minutes: 3
+  test_fault_onset_sample_1based: 161
+
+paths:
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  audit_report: "reports/m0_data_audit_report.md"
+  data_dictionary: "data/DATA_DICTIONARY.md"
+
+audit_options:
+  fetch_remote_metadata: true
+  attempt_readme_download: true
+  fetch_benchmark_dataset: true
+  allow_full_archive_download: false   # Guardrail: never download the ~132.96 GiB DTU archive automatically
+  max_sample_download_mb: 35           # Guardrail: cap automated benchmark download (~25.2 MiB uncompressed)
+  request_timeout_seconds: 60

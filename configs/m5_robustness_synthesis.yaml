@@ -1,0 +1,32 @@
+# Milestone 5: Robustness Synthesis, Final Research Report & Unified Master Guide
+milestone: M5
+project_name: "Project 02: Physics-Informed Time-Series Learning for Fault Detection and Diagnosis in Chemical Processes"
+
+inputs:
+  m1_audit_json: "data/interim/m1_protocol_audit.json"
+  m2_metrics_json: "data/interim/m2_baseline_metrics.json"
+  m2_per_fault_parquet: "data/interim/m2_per_fault_detection.parquet"
+  m3_metrics_json: "data/interim/m3_ml_metrics.json"
+  m3_per_fault_parquet: "data/interim/m3_per_fault_results.parquet"
+  m4_metrics_json: "data/interim/m4_temporal_localization_metrics.json"
+  m4_attributions_parquet: "data/interim/m4_variable_attributions.parquet"
+  m4b_metrics_json: "data/interim/m4b_upgrade_metrics.json"
+  m4b_per_fault_parquet: "data/interim/m4b_per_fault_results.parquet"
+  learning_notebook_md: "learning/LEARNING_NOTEBOOK.md"
+  glossary_md: "learning/glossary.md"
+  decisions_log_md: "DECISIONS_LOG.md"
+  research_report_md: "reports/research_report.md"
+
+fault_regimes:
+  step_faults: [1, 2, 3, 4, 5, 6, 7]
+  random_variation_faults: [8, 9, 10, 11, 12]
+  slow_drift_faults: [13]
+  sticking_and_other_faults: [14, 15, 16, 17, 18, 19, 20, 21]
+  hard_masked_faults: [3, 9, 15]
+  unseen_holdout_faults: [1, 8, 13]
+
+outputs:
+  robustness_summary_json: "data/interim/m5_robustness_summary.json"
+  master_comparison_parquet: "data/interim/m5_master_model_comparison.parquet"
+  fig_master_comparison: "reports/figures/m5_master_architecture_comparison.png"
+  complete_project_guide_md: "reports/COMPLETE_PROJECT_GUIDE.md"
